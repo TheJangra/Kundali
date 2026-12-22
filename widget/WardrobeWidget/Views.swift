@@ -50,7 +50,8 @@ struct Rail: View {
 
     var body: some View {
         GeometryReader { geo in
-            let labels: CGFloat = showTimes ? 27 : 0
+            let twoLines = items.contains { $0.when.contains("\n") }
+            let labels: CGFloat = showTimes ? (twoLines ? 40 : 27) : 0
             let count = CGFloat(max(items.count, 1))
             let width = min(geo.size.width / (count - (count - 1) * overlap), (geo.size.height - labels) * 300 / 360)
             let height = width * 360 / 300
@@ -65,6 +66,7 @@ struct Rail: View {
                             if showTimes {
                                 Text(item.garment.title).font(.system(size: 11, weight: .bold, design: .serif))
                                 Text(item.when).font(.system(size: 11, design: .serif)).opacity(0.85)
+                                    .lineLimit(2).multilineTextAlignment(.center)
                             }
                         }
                         .lineLimit(1).minimumScaleFactor(0.6)
@@ -73,7 +75,7 @@ struct Rail: View {
                     }
                 }
             }
-            .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
+            .frame(width: geo.size.width, height: geo.size.height, alignment: showTimes ? .top : .center)
         }
     }
 
@@ -133,7 +135,8 @@ struct WardrobeView: View {
         case .small:
             VStack(alignment: .leading, spacing: 4) {
                 header
-                Rail(items: state.plan.top(3), showTimes: false, overlap: 0.3)
+                Rail(items: state.plan.top(3), showTimes: false, overlap: 0.34)
+                    .padding(.horizontal, -6)
             }
             .padding(12)
         case .medium:
@@ -146,7 +149,7 @@ struct WardrobeView: View {
                 }
                 Rail(items: state.plan.top(4), showTimes: true)
             }
-            .padding(.horizontal, 14).padding(.vertical, 10)
+            .padding(.horizontal, 12).padding(.vertical, 8)
         case .large:
             let items = state.plan.top(8)
             let firstRow = items.count > 3 ? (items.count + 1) / 2 : items.count

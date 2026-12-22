@@ -97,15 +97,21 @@ func makePlan(hours: [HourWeather], now: Date, offset: Double,
             if let last = runs.last, i - last.upperBound <= 1 { runs[runs.count - 1] = last.lowerBound..<(i + 1) }
             else { runs.append(i..<(i + 1)) }
         }
-        guard let run = runs.first else { return nil }
-        let fromStart = run.lowerBound == 0, toEnd = run.upperBound == window.count
-        var when: String
-        if fromStart && toEnd { when = "All day" }
-        else if fromStart { when = isTomorrow ? "Until \(clock(run.upperBound))" : "Now to \(clock(run.upperBound))" }
-        else if toEnd { when = "From \(clock(run.lowerBound))" }
-        else { when = "\(clock(run.lowerBound)) to \(clock(run.upperBound))" }
-        if runs.count > 1 { when += " + later" }
-        return PlanItem(garment: garment, wornNow: fromStart && !isTomorrow, when: when)
+        guard let first = runs.first else { return nil }
+        func describe(_ run: Range<Int>) -> String {
+            let fromStart = run.lowerBound == 0, toEnd = run.upperBound == window.count
+            if fromStart && toEnd { return "All day" }
+            if fromStart { return isTomorrow ? "Until \(clock(run.upperBound))" : "Now to \(clock(run.upperBound))" }
+            if toEnd { return "From \(clock(run.lowerBound))" }
+            return "\(clock(run.lowerBound)) to \(clock(run.upperBound))"
+        }
+        // A second stretch gets its own line, so it says when to put the item back on.
+        var when = describe(first)
+        if runs.count > 1 {
+            let next = describe(runs[1])
+            when += "\n& " + next.prefix(1).lowercased() + next.dropFirst()
+        }
+        return PlanItem(garment: garment, wornNow: first.lowerBound == 0 && !isTomorrow, when: when)
     }
     return Plan(items: items, isTomorrow: isTomorrow)
 }

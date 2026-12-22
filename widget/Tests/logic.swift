@@ -24,7 +24,7 @@ expect(plan(mild, 9).items.map(\.garment) == [.tee, .shorts], "warm day is tee a
 expect(when(plan(mild, 9), .tee) == "All day", "constant item is all day")
 
 let swing = day { $0 < 12 ? 6 : $0 < 17 ? 18 : 3 }
-expect(when(plan(swing, 8), .coat) == "Now to 12 PM + later", "coat morning and evening")
+expect(when(plan(swing, 8), .coat) == "Now to 12 PM\n& from 5 PM", "coat morning and evening")
 expect(when(plan(swing, 8), .shirt) == "12 PM to 5 PM", "long sleeves midday")
 expect(when(plan(swing, 13), .coat) == "From 5 PM", "coat later")
 expect(plan(swing, 8).top(2).allSatisfy(\.wornNow), "limited slots keep what is worn now")
