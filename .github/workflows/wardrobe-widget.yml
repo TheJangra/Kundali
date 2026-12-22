@@ -17,7 +17,7 @@ jobs:
         run: |
           mkdir -p build
           cp Tests/logic.swift build/main.swift
-          swiftc WardrobeWidget/Outfit.swift build/main.swift -o build/logic && build/logic
+          swiftc WardrobeWidget/{Outfit,Store}.swift build/main.swift -o build/logic && build/logic
       - name: Build app and widget for the simulator
         run: xcodebuild -project Wardrobe.xcodeproj -target Wardrobe -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" build
       - name: Render widget previews
