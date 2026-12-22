@@ -1,0 +1,31 @@
+name: Wardrobe widget
+on:
+  push:
+    paths: ["widget/**", ".github/workflows/wardrobe-widget.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: widget
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test outfit rules
+        run: |
+          mkdir -p build
+          cp Tests/logic.swift build/main.swift
+          swiftc WardrobeWidget/Outfit.swift build/main.swift -o build/logic && build/logic
+      - name: Build app and widget for the simulator
+        run: xcodebuild -project Wardrobe.xcodeproj -target Wardrobe -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" build
+      - name: Render widget previews
+        run: |
+          swiftc -D PREVIEW -parse-as-library -target arm64-apple-macos14 \
+            WardrobeWidget/{Outfit,Store,TuneIntent,Views}.swift Tests/render.swift -o build/render
+          build/render
+      - uses: actions/upload-artifact@v4
+        with:
+          name: previews
+          path: widget/previews
